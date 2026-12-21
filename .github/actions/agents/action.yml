@@ -1,0 +1,29 @@
+name: agents
+description: "Install the claude and agy coding agent CLIs for tests that drive them."
+
+# The agents are installed under a home directory in runner.temp, which the
+# runner removes after each job, so that nothing is left in the home directory
+# of a self-hosted runner. Only the binaries' directory is added to PATH; HOME
+# itself is not changed for later steps.
+#
+# AGENTS_INSTALLED is set to the agents installed, so that tests can fail,
+# rather than skip, when an agent they expect is missing.
+
+runs:
+  using: "composite"
+  steps:
+    - name: install claude and agy
+      if: ${{ runner.os != 'Windows' }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        AGENTS_HOME="$RUNNER_TEMP/agents-home"
+        rm -fr "$AGENTS_HOME"
+        mkdir -p "$AGENTS_HOME"
+        export HOME="$AGENTS_HOME"
+        curl -fsSL https://claude.ai/install.sh | bash
+        curl -fsSL https://antigravity.google/cli/install.sh | bash
+        "$AGENTS_HOME/.local/bin/claude" --version
+        "$AGENTS_HOME/.local/bin/agy" --version
+        echo "$AGENTS_HOME/.local/bin" >> "$GITHUB_PATH"
+        echo "AGENTS_INSTALLED=claude,agy" >> "$GITHUB_ENV"

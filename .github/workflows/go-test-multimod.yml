@@ -35,6 +35,10 @@ on:
       with-mkcert:
         type: boolean
         default: false
+      with-agents:
+        type: boolean
+        default: false
+        description: 'Install the claude and agy coding agent CLIs (not on Windows)'
       with-lint:
         type: boolean
         default: false
@@ -76,6 +80,8 @@ jobs:
         id: setup-chrome
       - if: ${{ inputs.with-webapp || inputs.with-mkcert }}
         uses: cloudengio/.github/.github/actions/mkcert@main
+      - if: ${{ inputs.with-agents }}
+        uses: cloudengio/.github/.github/actions/agents@main
 
       - name: test
         env:
